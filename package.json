@@ -1,0 +1,14 @@
+{
+  "name": "faro",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "cd apps/api && npm run dev",
+    "dev:website": "cd apps/website && npm run dev",
+    "build:api": "cd apps/api && npm run build",
+    "build:website": "cd apps/website && npm run build"
+  }
+}

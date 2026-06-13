@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "src/**/*.ts": {
+      "runtime": "@vercel/node@3.0.0",
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/src/server" }
+  ]
+}

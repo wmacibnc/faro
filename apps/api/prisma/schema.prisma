@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  
+  ownedFamilies Family[]     @relation("FamilyOwner")
+  familyMembers FamilyMember[]
+  checkins      Checkin[]
+  sosAlerts     SOSAlert[]
+  pets          Pet[]
+  petSightings  PetSighting[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Family {
+  id        String   @id @default(uuid())
+  name      String
+  ownerId   String   @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  owner   User           @relation("FamilyOwner", fields: [ownerId], references: [id])
+  members FamilyMember[]
+  
+  @@map("families")
+}
+
+model FamilyMember {
+  id        String   @id @default(uuid())
+  familyId  String   @map("family_id")
+  userId    String   @map("user_id")
+  role      String   @default("member")
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  family Family @relation(fields: [familyId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+  
+  @@unique([familyId, userId])
+  @@map("family_members")
+}
+
+model Checkin {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  status    String
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("checkins")
+}
+
+model SOSAlert {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  latitude  Float
+  longitude Float
+  battery   Int
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("sos_alerts")
+}
+
+model Pet {
+  id        String   @id @default(uuid())
+  ownerId   String   @map("owner_id")
+  name      String
+  photoUrl  String?  @map("photo_url")
+  breed     String?
+  color     String?
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  owner     User           @relation(fields: [ownerId], references: [id])
+  alerts    PetAlert[]
+  sightings PetSighting[]
+  
+  @@map("pets")
+}
+
+model PetAlert {
+  id        String   @id @default(uuid())
+  petId     String   @map("pet_id")
+  latitude  Float
+  longitude Float
+  message   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  pet Pet @relation(fields: [petId], references: [id])
+  
+  @@map("pet_alerts")
+}
+
+model PetSighting {
+  id        String   @id @default(uuid())
+  petId     String   @map("pet_id")
+  userId    String   @map("user_id")
+  latitude  Float
+  longitude Float
+  photoUrl  String?  @map("photo_url")
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  pet  Pet  @relation(fields: [petId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("pet_sightings")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  title     String
+  body      String
+  type      String
+  read      Boolean  @default(false)
+  data      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("notifications")
+}
